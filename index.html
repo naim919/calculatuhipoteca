@@ -121,14 +121,14 @@ th,td{padding:8px 10px;font-size:14px}}
  <div class="blk">
   <div class="seg" role="radiogroup" aria-label="Tipo de hipoteca" style="max-width:420px"><label><input type="radio" name="tipo" value="fija"><span>Fija</span></label><label><input type="radio" name="tipo" value="mixta"><span>Mixta</span></label><label><input type="radio" name="tipo" value="variable"><span>Variable</span></label></div>
   <div class="f fl">
-   <div data-t="fija"><label for="tin">Interés fijo (TIN)</label><div class="in"><input id="tin" inputmode="decimal"><i>%</i></div></div>
+   <div data-t="fija"><label for="tin">Interés fijo (TIN)</label><div class="in"><input id="tin" inputmode="decimal"><i>%</i></div><p class="note" id="nFijo">Orientativo: tipo medio de las hipotecas nuevas con más de 10 años a tipo fijo, según el Banco de España. Pon el de tu oferta.</p></div>
    <div data-t="mixta"><label for="tinM">Interés fijo inicial</label><div class="in"><input id="tinM" inputmode="decimal"><i>%</i></div></div>
    <div data-t="mixta"><label for="af">Años a tipo fijo</label><div class="in"><input id="af" inputmode="numeric"><i>años</i></div></div>
    <div data-t="mixta variable"><label for="dif">Después: euríbor +</label><div class="in"><input id="dif" inputmode="decimal"><i>%</i></div></div>
    <div><label for="vin">Seguros y vinculaciones</label><div class="in"><input id="vin" inputmode="decimal"><i>€/mes</i></div></div>
   </div>
   <div data-t="mixta variable" class="blk">
-   <div class="hd" style="margin:0"><div><h3>Euríbor previsto cada año</h3><p class="note" style="margin:0">Media de diciembre de 2026: en torno al 3,32 %. Cambia los años que quieras.</p></div>
+   <div class="hd" style="margin:0"><div><h3>Euríbor previsto cada año</h3><p class="note" style="margin:0"><span id="nEu"></span>Cambia los años que quieras.</p></div>
    <div class="acts" style="align-items:end"><div style="width:120px"><label for="euT" style="font-size:14px">Todos a</label><div class="in"><input id="euT" inputmode="decimal"><i>%</i></div></div><button class="b g" id="euB">Aplicar</button></div></div>
    <div class="eu" id="eu"></div>
   </div>
@@ -191,7 +191,7 @@ th,td{padding:8px 10px;font-size:14px}}
 <div><h3>¿Qué es un interés bonificado?</h3><p>Un tipo más bajo a cambio de contratar seguros, nómina o alarma. Suma lo que cuestan en «Seguros y vinculaciones» y compara el coste total: a veces la oferta sin bonificar sale mejor.</p></div>
 </div></section>
 </main>
-<footer><div class="w"><p><b style="color:#fff">Calculadora de hipoteca by massu.</b> Cálculo orientativo: no es una oferta ni asesoramiento financiero o fiscal. Confirma los impuestos con tu comunidad y las condiciones con tu banco.</p><p>Datos revisados el 26 de diciembre de 2026. Impuestos: <a href="https://www.hacienda.gob.es/SGFAL/FinanciacionTerritorial/Autonomica/Capitulo-I-Tributacion-Autonomica-2026.pdf">Ministerio de Hacienda, tributación autonómica 2026</a>; tramos: <a href="https://www.idealista.com/news/node/819047">idealista</a>. Euríbor: <a href="https://www.euribordiario.es/noticias/euribor-diario-22-diciembre-2026-cede-media-3323">euribordiario.es</a>. Comisiones: <a href="https://clientebancario.bde.es/pcb/es/menu-horizontal/podemosayudarte/comisiones/comisionesproductosbancarios/compensacion-o-comision-por-reembolso-o-amortizacion-anticipada-total-o-parcial.html">Banco de España</a>.</p></div></footer>
+<footer><div class="w"><p><b style="color:#fff">Calculadora de hipoteca by massu.</b> Cálculo orientativo: no es una oferta ni asesoramiento financiero o fiscal. Confirma los impuestos con tu comunidad y las condiciones con tu banco.</p><p>Impuestos revisados el 26 de diciembre de 2026: <a href="https://www.hacienda.gob.es/SGFAL/FinanciacionTerritorial/Autonomica/Capitulo-I-Tributacion-Autonomica-2026.pdf">Ministerio de Hacienda, tributación autonómica 2026</a>; tramos: <a href="https://www.idealista.com/news/node/819047">idealista</a>. Euríbor y tipo fijo medio: <a href="https://www.bde.es/webbe/es/estadisticas/recursos/api-estadisticas-bde.html">Banco de España</a>. Comisiones: <a href="https://clientebancario.bde.es/pcb/es/menu-horizontal/podemosayudarte/comisiones/comisionesproductosbancarios/compensacion-o-comision-por-reembolso-o-amortizacion-anticipada-total-o-parcial.html">Banco de España</a>.</p></div></footer>
 <div id="bar"><div>Cuota<b id="bC"></b></div><div>A aportar<b id="bA"></b></div></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><form method="dialog" id="dF"><h2 id="dT"></h2>
@@ -200,8 +200,8 @@ th,td{padding:8px 10px;font-size:14px}}
 <div class="fl opt"><label><input type="checkbox" id="dR"><span>Repetir cada año<small>El mismo importe, en este mes de cada año</small></span></label></div>
 <div class="acts fl" style="justify-content:end"><button type="button" class="b g" id="dX">Cancelar</button><button class="b" id="dO">Aplicar</button></div></form></dialog>
 <script>
-/*DATOS: revisar aquí cuando cambien los impuestos o el euríbor*/
-const EURIBOR=3.32;
+/*DATOS: el euríbor y el tipo fijo llegan de datos.json; estos son los de reserva. Los impuestos se revisan aquí*/
+let EURIBOR=3.32,FIJO=2.7;
 // t: tramos [hasta, %]; ajd: obra nueva
 const CC=[['pv','País Vasco',[[1/0,4]],.5],['ma','Comunidad de Madrid',[[1/0,6]],.75],['na','Navarra',[[1/0,6]],.5],['cn','Canarias',[[1/0,6.5]],.75],['an','Andalucía',[[1/0,7]],1.2],['ri','La Rioja',[[1/0,7]],1],['mu','Murcia',[[1/0,7.75]],1.5],['ga','Galicia',[[1/0,8]],1.5],
 ['ar','Aragón',[[4e5,8],[45e4,8.5],[5e5,9],[75e4,9.5],[1/0,10]],1.5],['as','Asturias',[[3e5,8],[5e5,9],[1/0,10]],1.2],['cl','Castilla y León',[[25e4,8],[1/0,10]],1.5],['ex','Extremadura',[[36e4,8],[6e5,10],[1/0,11]],1.5],['ba','Islas Baleares',[[4e5,8],[6e5,9],[1e6,10],[2e6,12],[1/0,13]],1.5],
@@ -231,7 +231,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=(v,def=0)=>{v=String(v).replace(/[^\d.,-]/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(v))v=v.replace(/\./g,'');const n=parseFloat(v);return isFinite(n)?n:def};
 const cl=(n,a,b)=>Math.min(b,Math.max(a,n));
 const dur=m=>{const a=Math.floor(m/12),r=m%12;return[a&&a+(a>1?' años':' año'),r&&r+(r>1?' meses':' mes')].filter(Boolean).join(' y ')||'0 meses'};
-const INI=()=>({precio:300000,pct:80,anos:30,tipo:'fija',tin:2.75,tinM:2,af:5,dif:.6,vin:0,eu:{},ing:0,deu:0,viv:'usada',ccaa:'ma',red:'',nota:2500,inmo:0,am:[],of:[]});
+const INI=()=>({precio:300000,pct:80,anos:30,tipo:'fija',tin:FIJO,tinM:2,af:5,dif:.6,vin:0,eu:{},ing:0,deu:0,viv:'usada',ccaa:'ma',red:'',nota:2500,inmo:0,am:[],of:[]});
 let S=INI(),R=[],B=[],open=new Set([1]),sel=1,ed=null;
 const LIM={precio:[0,1e8],pct:[1,100],anos:[1,40],tin:[0,20],tinM:[0,20],af:[1,39],dif:[0,10],vin:[0,1e4],ing:[0,1e7],deu:[0,1e6]};
 function limpia(o){const s=INI();if(!o||typeof o!=='object')return s;for(const k in LIM)s[k]=cl(num(o[k],s[k]),...LIM[k]);
@@ -289,7 +289,7 @@ function comparar(){const A=[{n:'Actual',L:L(),vin:S.vin},...S.of].map(o=>{const
  const mn=Math.min(...A.map(o=>Math.round(o.T))),f=[['Condiciones',D],['Capital y plazo',o=>`${e0(o.L.cap)}, ${o.L.anos} años`],['Cuota inicial',o=>e2(o.q)],['Cuota más alta',o=>e2(o.mx)],['Intereses totales',o=>e0(o.I)],['Seguros y vinculaciones',o=>e0(o.V)],['Coste total',o=>A.length>1&&Math.round(o.T)===mn?`<span class="best">${e0(o.T)}, la más barata</span>`:`<b>${e0(o.T)}</b>`]];
  $('cmp').innerHTML='<thead><tr><th></th>'+A.map((o,i)=>`<th>${esc(o.n)}${i?` <button data-of="${i-1}" aria-label="Quitar ${esc(o.n)}" style="border:0;background:none;cursor:pointer;font-size:18px;color:var(--bad);padding:6px">×</button>`:''}</th>`).join('')+'</tr></thead><tbody>'+f.map(x=>`<tr><th scope="row">${x[0]}</th>${A.map(o=>`<td>${x[1](o)}</td>`).join('')}</tr>`).join('')+'</tbody>'}
 let tt;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3000)}
-function guarda(){try{localStorage.setItem('hipoteca',JSON.stringify(S))}catch{}}
+function guarda(){try{localStorage.setItem('hipoteca',JSON.stringify({...S,ref}))}catch{}}
 // eventos
 for(const k in LIM){const el=$(k);el.addEventListener('input',()=>{if(el.value.trim()===''&&!['ing','deu','vin'].includes(k))return;let v=cl(num(el.value),...LIM[k]);if(k==='anos'||k==='af')v=Math.round(v);S[k]=v;if($(k+'R'))$(k+'R').value=v;if(k==='anos'||k==='af')rejilla();calc()});el.addEventListener('blur',()=>{el.value=k==='ing'||k==='deu'?(S[k]?N0.format(S[k]):''):(ff[k]||show)(S[k])});
  if($(k+'R'))$(k+'R').addEventListener('input',e=>{S[k]=+e.target.value;el.value=(ff[k]||show)(S[k]);if(k==='anos')rejilla();calc()})}
@@ -313,13 +313,21 @@ $('dF').addEventListener('submit',e=>{e.preventDefault();const imp=num($('dI').v
 $('all').onclick=()=>{const n=Math.ceil(R.length/12);open=open.size>=n?new Set():new Set(Array.from({length:n},(_,i)=>i+1));tabla()};
 $('csv').onclick=()=>{const f=n=>n.toFixed(2).replace('.',',');const t='\ufeff'+[['Mes','Cuota','Pendiente','Capital','Intereses','Amortización parcial','Interés anual %'].join(';'),...R.map(r=>[r.m,f(r.c),f(r.s),f(r.k),f(r.it),f(r.ex),f(r.t)].join(';'))].join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='cuadro-amortizacion.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('ofB').onclick=()=>{if(S.of.length>=4)return toast('Puedes guardar hasta 4 ofertas. Quita una antes.');S.of.push({n:$('ofN').value.trim()||'Oferta '+(S.of.length+1),vin:S.vin,L:JSON.parse(JSON.stringify(L()))});$('ofN').value='';calc();toast('Oferta guardada')};
-$('share').onclick=async()=>{const{ing,deu,...p}=S;const u=location.href.split('#')[0]+'#c='+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(p)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');try{await navigator.clipboard.writeText(u);toast('Enlace copiado')}catch{history.replaceState(null,'',u);toast('Copia el enlace de la barra de direcciones')}};
+$('share').onclick=async()=>{const{ing,deu,...p}=S;p.eu={...S.eu};for(let y=1;y<=S.anos;y++)p.eu[y]??=EURIBOR;const u=location.href.split('#')[0]+'#c='+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(p)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');try{await navigator.clipboard.writeText(u);toast('Enlace copiado')}catch{history.replaceState(null,'',u);toast('Copia el enlace de la barra de direcciones')}};
 $('pdf').onclick=()=>print();
 $('reset').onclick=()=>{if(confirm('¿Borrar los datos, las amortizaciones y las ofertas guardadas?')){S=INI();open=new Set([1]);sel=1;history.replaceState(null,'',location.href.split('#')[0]);pinta();calc()}};
 $('ccaa').innerHTML=CC.map(c=>`<option value="${c.id}">${c.n} — ${c.t.length>1?'desde ':''}${pc(c.t[0][1])}</option>`).join('');
 $('nota').innerHTML=[1500,1750,2000,2250,2500,2750,3000].map(v=>`<option value="${v}">${e0(v)}</option>`).join('');
-try{const m=location.hash.match(/^#c=([\w-]+)/);S=limpia(m?JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))):JSON.parse(localStorage.getItem('hipoteca')))}catch{S=INI()}
+let ref=FIJO,enl=false;
+try{const m=location.hash.match(/^#c=([\w-]+)/);enl=!!m;const g=m?null:JSON.parse(localStorage.getItem('hipoteca'));if(g&&g.tin===(g.ref??2.75))g.tin=FIJO;S=limpia(m?JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))):g)}catch{S=INI()}
 pinta();calc();
+fetch('datos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{
+ if(!(d.euribor>-2&&d.euribor<12&&d.fijo>0&&d.fijo<15))return;
+ const mes=m=>new Date(m+'-15T12:00').toLocaleDateString('es-ES',{month:'long',year:'numeric'}),tocando=document.activeElement?.matches('#datos input:not([type=radio])');
+ $('nFijo').textContent=`Orientativo: tipo medio de las hipotecas nuevas con más de 10 años a tipo fijo, ${mes(d.fijoMes)} (Banco de España). Pon el de tu oferta.`;
+ $('nEu').textContent=`Media de ${mes(d.euriborFecha.slice(0,7))}: ${pc(d.euribor)}. Último dato, del ${new Date(d.euriborFecha+'T12:00').toLocaleDateString('es-ES')}: ${pc(d.euriborDia)}. `;
+ if(tocando)return;
+ EURIBOR=Math.round(d.euribor*100)/100;if(!enl&&S.tin===FIJO)S.tin=d.fijo;FIJO=ref=d.fijo;pinta();calc()}).catch(()=>{});
 </script>
 </body>
 </html>
