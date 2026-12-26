@@ -1,5 +1,5 @@
 """Descarga euribor y tipo fijo medio de la API del Banco de Espana y escribe datos.json."""
-import json, sys, urllib.request
+import gzip, json, sys, urllib.request
 
 API = "https://app.bde.es/bierest/resources/srdatosapp/"
 EURIBOR, FIJO = "DPUDNBAF172", "DN_1TI2T0006"
@@ -8,7 +8,9 @@ EURIBOR, FIJO = "DPUDNBAF172", "DN_1TI2T0006"
 def pide(ruta):
     r = urllib.request.Request(API + ruta, headers={"User-Agent": "calculamihipoteca.es", "Accept": "application/json"})
     with urllib.request.urlopen(r, timeout=60) as f:
-        return json.load(f)
+        b = f.read()
+    # La API responde comprimida aunque no se pida
+    return json.loads(gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b)
 
 
 def prepara(diario, fijo):
