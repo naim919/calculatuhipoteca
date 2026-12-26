@@ -1,0 +1,27 @@
+name: Actualizar tipos
+on:
+  schedule:
+    - cron: "23 17 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: datos
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/actualizar.py
+      - name: Guardar y publicar si ha cambiado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add datos.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Actualiza euribor y tipo fijo"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
